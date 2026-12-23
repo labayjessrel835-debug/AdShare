@@ -25,6 +25,7 @@ const authForm = document.querySelector('#auth-form');
 const authStatus = document.querySelector('#auth-status');
 const authModeButton = document.querySelector('#auth-mode');
 const authSubmit = document.querySelector('#auth-submit');
+const resendButton = document.querySelector('#resend-confirmation');
 const accountView = document.querySelector('#account-view');
 const accountEmail = document.querySelector('#account-email');
 const signOutButton = document.querySelector('#sign-out');
@@ -112,15 +113,43 @@ authForm?.addEventListener('submit', async (event) => {
         setSignedIn(data.user);
         authForm.reset();
       } else {
-        showMessage('Account created. Check your email for the confirmation link before signing in.');
+        showMessage('Account created. Check your email for the confirmation link. If it did not arrive, you can request another below.');
+        if (resendButton) resendButton.hidden = false;
         authForm.reset();
       }
     }
   } catch (error) {
+    if (String(error.message || '').toLowerCase().includes('email not confirmed') && resendButton) {
+      resendButton.hidden = false;
+    }
     showMessage(error.message || 'Unable to complete account request. Please try again.', true);
   } finally {
     authSubmit.disabled = false;
     authSubmit.textContent = isSignIn ? 'Sign in' : 'Create account';
+  }
+});
+
+resendButton?.addEventListener('click', async () => {
+  const email = emailInput?.value.trim() || '';
+  if (!email) {
+    showMessage('Enter the same email address used to create your account first.', true);
+    emailInput?.focus();
+    return;
+  }
+  resendButton.disabled = true;
+  showMessage('Requesting a fresh confirmation email…');
+  try {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: 'https://labayjessrel835-debug.github.io/AdShare/' }
+    });
+    if (error) throw error;
+    showMessage('If this account is still awaiting confirmation, a new confirmation email has been requested. Check Inbox and Spam.');
+  } catch (error) {
+    showMessage(error.message || 'Could not request another confirmation email. Please wait and try again.', true);
+  } finally {
+    resendButton.disabled = false;
   }
 });
 
