@@ -17,7 +17,8 @@
       <a href="#how">How it works</a>
       <a href="#allocation">Revenue split</a>
       <a href="#safety">Trust & safety</a>
-      <a class="nav-cta" href="#updates">Get updates</a>
+      <a href="#account">Member access</a>
+      <a class="nav-cta" href="#account">Sign in</a>
     </nav>
   </header>
 
@@ -78,6 +79,26 @@
       </div>
     </section>
 
+
+    <section class="section account-section" id="account">
+      <div class="section-kicker">05 / MEMBER ACCESS</div>
+      <div class="account-layout">
+        <div class="account-copy"><h2>Start with an account.</h2><p>Create an AdShare account or sign in to view your account status. Email confirmation may be required. This early-stage account does not activate ad viewing, earnings, or payouts.</p><p class="small-note">Use an email address you control. Do not share your password or verification links.</p></div>
+        <div class="account-panel">
+          <div id="auth-status" class="auth-status" role="status" aria-live="polite">Connect to AdShare account services.</div>
+          <form id="auth-form">
+            <label for="display-name">Display name <span>(for new accounts)</span></label>
+            <input id="display-name" name="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="Your display name">
+            <label for="auth-email">Email address</label>
+            <input id="auth-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters">
+            <div class="auth-actions"><button class="button button-primary" id="auth-submit" type="submit">Create account</button><button class="auth-switch" id="auth-mode" type="button">Already registered? Sign in</button></div>
+          </form>
+          <div id="account-view" hidden><p id="account-email"></p><p class="account-note">Your account is connected. Campaign participation and reward features are not active yet.</p><button class="button button-primary" id="sign-out" type="button">Sign out</button></div>
+        </div>
+      </div>
+    </section>
     <section class="updates" id="updates"><div class="section updates-inner"><div><div class="section-kicker light">04 / FOLLOW THE BUILD</div><h2>AdShare is taking shape.</h2><p>We’re building the foundation first: a clear model, responsible campaign rules, and reliable accounting before any real campaign or payout is enabled.</p></div><a class="button button-light" href="https://github.com/labayjessrel835-debug/AdShare" target="_blank" rel="noopener">View project on GitHub ↗</a></div></section>
   </main>
 
