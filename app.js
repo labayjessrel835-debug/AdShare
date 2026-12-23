@@ -47,7 +47,7 @@ function setSignedIn(user) {
 
 authModeButton?.addEventListener('click', () => {
   isSignIn = !isSignIn;
-  document.querySelector('#display-name').closest('label').hidden = isSignIn;
+  document.querySelector('label[for="display-name"]').hidden = isSignIn;
   document.querySelector('#display-name').hidden = isSignIn;
   authSubmit.textContent = isSignIn ? 'Sign in' : 'Create account';
   authModeButton.textContent = isSignIn
