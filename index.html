@@ -94,7 +94,7 @@
             <label for="auth-password">Password</label>
             <input id="auth-password" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters">
             <div class="auth-actions"><button class="button button-primary" id="auth-submit" type="submit">Create account</button><button class="auth-switch" id="auth-mode" type="button">Already registered? Sign in</button></div>
-            <button class="auth-switch" id="resend-confirmation" type="button">Resend confirmation email</button>
+            <div class="auth-actions" style="margin-top:18px"><button class="button button-primary" id="resend-confirmation" type="button" style="width:100%;justify-content:center">Resend confirmation email</button></div>
           </form>
           <div id="account-view" hidden><p id="account-email"></p><p class="account-note">Your account is connected. Campaign participation and reward features are not active yet.</p><button class="button button-primary" id="sign-out" type="button">Sign out</button></div>
         </div>
