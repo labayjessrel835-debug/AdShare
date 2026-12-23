@@ -49,7 +49,7 @@ function setSignedIn(user) {
 
   if (signedIn) {
     accountEmail.textContent = user.email || 'Signed-in account';
-    showMessage('Login successful. Your Earnfluence account is connected.');
+    showMessage('Login successful. Your AdPerks account is connected.');
   } else {
     accountEmail.textContent = '';
     showMessage('You are signed out. Create an account or sign in to continue.');
@@ -68,7 +68,7 @@ function setAuthMode(signIn) {
       : 'Already registered? Sign in';
   }
   passwordInput?.setAttribute('autocomplete', signIn ? 'current-password' : 'new-password');
-  showMessage(signIn ? 'Enter your email and password.' : 'Create your Earnfluence account.');
+  showMessage(signIn ? 'Enter your email and password.' : 'Create your AdPerks account.');
 }
 
 authModeButton?.addEventListener('click', () => setAuthMode(!isSignIn));
@@ -87,7 +87,7 @@ authForm?.addEventListener('submit', async (event) => {
 
   authSubmit.disabled = true;
   authSubmit.textContent = isSignIn ? 'Signing in…' : 'Creating…';
-  showMessage('Connecting securely to Earnfluence…');
+  showMessage('Connecting securely to AdPerks…');
 
   try {
     if (isSignIn) {
@@ -104,7 +104,7 @@ authForm?.addEventListener('submit', async (event) => {
         email,
         password,
         options: {
-          data: { display_name: displayName || 'Earnfluence Member' },
+          data: { display_name: displayName || 'AdPerks Member' },
           emailRedirectTo: 'https://labayjessrel835-debug.github.io/AdShare/'
         }
       });
@@ -189,7 +189,7 @@ if (confirmationToken && confirmationType === 'email') {
     if (error) throw error;
     window.history.replaceState({}, document.title, window.location.pathname);
     setSignedIn(data.user ?? null);
-    showMessage('Email confirmed successfully. You can now use your Earnfluence account.');
+    showMessage('Email confirmed successfully. You can now use your AdPerks account.');
   } catch (error) {
     showMessage(error.message || 'Email confirmation could not be completed. Request a fresh confirmation email.', true);
   }
@@ -208,7 +208,7 @@ try {
     setSignedIn(null);
   }
 } catch (error) {
-  showMessage(error.message || 'Could not check your Earnfluence session. Refresh the page and try again.', true);
+  showMessage(error.message || 'Could not check your AdPerks session. Refresh the page and try again.', true);
 }
 
 const year = document.querySelector('#year');
