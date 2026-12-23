@@ -99,7 +99,10 @@ authForm?.addEventListener('submit', async (event) => {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { display_name: displayName || 'AdShare Member' } }
+        options: {
+          data: { display_name: displayName || 'AdShare Member' },
+          emailRedirectTo: 'https://labayjessrel-debug.github.io/AdShare/'
+        }
       });
       if (error) throw error;
 
