@@ -24,3 +24,9 @@
 #account-email{font-weight:700;color:#244b35;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 @media(max-width:760px){.account-section{padding-top:75px;padding-bottom:80px}.account-layout{grid-template-columns:1fr;gap:25px}.account-panel{padding:22px}.auth-actions{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Compact, secondary-style email confirmation action */
+.resend-actions{margin-top:12px;justify-content:flex-start}
+.resend-actions .button{padding:9px 13px;font-size:11px;font-weight:600;gap:7px;border:1px solid #dce6da;border-radius:6px;background:#f7faf5;color:#356344;box-shadow:none}
+.resend-actions .button:hover{background:#edf4e9;border-color:#c8d9c2}
+@media(max-width:760px){.resend-actions{align-items:flex-start}.resend-actions .button{width:auto;min-height:36px}}
