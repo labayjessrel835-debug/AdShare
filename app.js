@@ -2,7 +2,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://nxtyyicerkxejrotnrnc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_sfCJ2cOLaq2X9z49MoRRQA_wr5lsUNf';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true }
+});
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.nav');
@@ -141,6 +143,27 @@ signOutButton?.addEventListener('click', async () => {
 supabase.auth.onAuthStateChange((_event, session) => {
   setSignedIn(session?.user ?? null);
 });
+
+// Handle browser-independent Supabase email confirmation links that carry
+// token_hash and type=email in the query string.
+const callbackParams = new URLSearchParams(window.location.search);
+const confirmationToken = callbackParams.get('token_hash');
+const confirmationType = callbackParams.get('type');
+if (confirmationToken && confirmationType === 'email') {
+  showMessage('Verifying your email address…');
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: confirmationToken,
+      type: 'email'
+    });
+    if (error) throw error;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    setSignedIn(data.user ?? null);
+    showMessage('Email confirmed successfully. You can now use your AdShare account.');
+  } catch (error) {
+    showMessage(error.message || 'Email confirmation could not be completed. Request a fresh confirmation email.', true);
+  }
+}
 
 try {
   const { data, error } = await supabase.auth.getUser();
