@@ -196,9 +196,17 @@ if (confirmationToken && confirmationType === 'email') {
 }
 
 try {
-  const { data, error } = await supabase.auth.getUser();
-  if (error) throw error;
-  setSignedIn(data.user ?? null);
+  // A missing session is the normal signed-out state, not an application error.
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+
+  if (sessionData.session) {
+    const { data, error } = await supabase.auth.getUser();
+    if (error) throw error;
+    setSignedIn(data.user ?? null);
+  } else {
+    setSignedIn(null);
+  }
 } catch (error) {
   showMessage(error.message || 'Could not check your AdShare session. Refresh the page and try again.', true);
 }
