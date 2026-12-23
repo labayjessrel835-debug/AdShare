@@ -58,7 +58,7 @@ function setSignedIn(user) {
 
 function setAuthMode(signIn) {
   isSignIn = signIn;
-  if (resendButton) resendButton.hidden = !signIn;
+  if (resendButton) resendButton.hidden = false;
   if (displayNameLabel) displayNameLabel.hidden = signIn;
   if (displayNameInput) displayNameInput.hidden = signIn;
   if (authSubmit) authSubmit.textContent = signIn ? 'Sign in' : 'Create account';
