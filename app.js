@@ -2,7 +2,6 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SUPABASE_URL = 'https://nxtyyicerkxejrotnrnc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_sfCJ2cOLaq2X9z49MoRRQA_wr5lsUNf';
-
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const menuButton = document.querySelector('.menu-toggle');
@@ -27,54 +26,75 @@ const authSubmit = document.querySelector('#auth-submit');
 const accountView = document.querySelector('#account-view');
 const accountEmail = document.querySelector('#account-email');
 const signOutButton = document.querySelector('#sign-out');
+const displayNameInput = document.querySelector('#display-name');
+const displayNameLabel = document.querySelector('label[for="display-name"]');
+const emailInput = document.querySelector('#auth-email');
+const passwordInput = document.querySelector('#auth-password');
 let isSignIn = false;
 
 function showMessage(message, isError = false) {
+  if (!authStatus) return;
   authStatus.textContent = message;
   authStatus.classList.toggle('is-error', isError);
 }
 
 function setSignedIn(user) {
-  authForm.hidden = Boolean(user);
-  accountView.hidden = !user;
-  if (user) {
+  if (!authForm || !accountView) return;
+  const signedIn = Boolean(user);
+  authForm.hidden = signedIn;
+  accountView.hidden = !signedIn;
+
+  if (signedIn) {
     accountEmail.textContent = user.email || 'Signed-in account';
-    showMessage('You are signed in to AdShare.');
+    showMessage('Login successful. Your AdShare account is connected.');
   } else {
-    showMessage('Create an account or sign in to continue.');
+    accountEmail.textContent = '';
+    showMessage('You are signed out. Create an account or sign in to continue.');
   }
 }
 
-authModeButton?.addEventListener('click', () => {
-  isSignIn = !isSignIn;
-  document.querySelector('label[for="display-name"]').hidden = isSignIn;
-  document.querySelector('#display-name').hidden = isSignIn;
-  authSubmit.textContent = isSignIn ? 'Sign in' : 'Create account';
-  authModeButton.textContent = isSignIn
-    ? 'Need an account? Create one'
-    : 'Already registered? Sign in';
-  document.querySelector('#auth-password').setAttribute(
-    'autocomplete',
-    isSignIn ? 'current-password' : 'new-password'
-  );
-  showMessage(isSignIn ? 'Enter your email and password.' : 'Create your AdShare account.');
-});
+function setAuthMode(signIn) {
+  isSignIn = signIn;
+  if (displayNameLabel) displayNameLabel.hidden = signIn;
+  if (displayNameInput) displayNameInput.hidden = signIn;
+  if (authSubmit) authSubmit.textContent = signIn ? 'Sign in' : 'Create account';
+  if (authModeButton) {
+    authModeButton.textContent = signIn
+      ? 'Need an account? Create one'
+      : 'Already registered? Sign in';
+  }
+  passwordInput?.setAttribute('autocomplete', signIn ? 'current-password' : 'new-password');
+  showMessage(signIn ? 'Enter your email and password.' : 'Create your AdShare account.');
+}
+
+authModeButton?.addEventListener('click', () => setAuthMode(!isSignIn));
 
 authForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const email = document.querySelector('#auth-email').value.trim();
-  const password = document.querySelector('#auth-password').value;
-  const displayName = document.querySelector('#display-name').value.trim();
+
+  const email = emailInput?.value.trim() || '';
+  const password = passwordInput?.value || '';
+  const displayName = displayNameInput?.value.trim() || '';
+
+  if (!email || !password) {
+    showMessage('Enter your email address and password.', true);
+    return;
+  }
 
   authSubmit.disabled = true;
   authSubmit.textContent = isSignIn ? 'Signing in…' : 'Creating…';
-  showMessage('Please wait…');
+  showMessage('Connecting securely to AdShare…');
 
   try {
     if (isSignIn) {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      if (!data.session || !data.user) {
+        showMessage('Sign-in did not create an active session. Check your email confirmation and try again.', true);
+        return;
+      }
       setSignedIn(data.user);
+      authForm.reset();
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -82,8 +102,10 @@ authForm?.addEventListener('submit', async (event) => {
         options: { data: { display_name: displayName || 'AdShare Member' } }
       });
       if (error) throw error;
-      if (data.session) {
+
+      if (data.session && data.user) {
         setSignedIn(data.user);
+        authForm.reset();
       } else {
         showMessage('Account created. Check your email for the confirmation link before signing in.');
         authForm.reset();
@@ -99,20 +121,31 @@ authForm?.addEventListener('submit', async (event) => {
 
 signOutButton?.addEventListener('click', async () => {
   signOutButton.disabled = true;
-  const { error } = await supabase.auth.signOut();
-  signOutButton.disabled = false;
-  if (error) {
-    showMessage(error.message, true);
-    return;
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    setSignedIn(null);
+    authForm?.reset();
+  } catch (error) {
+    showMessage(error.message || 'Unable to sign out. Please try again.', true);
+  } finally {
+    signOutButton.disabled = false;
   }
-  setSignedIn(null);
 });
 
-const { data: { user } } = await supabase.auth.getUser();
-setSignedIn(user);
-
+// Register the listener before checking the existing session so auth changes
+// are reflected immediately in the account panel.
 supabase.auth.onAuthStateChange((_event, session) => {
   setSignedIn(session?.user ?? null);
 });
 
-document.querySelector('#year').textContent = new Date().getFullYear();
+try {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  setSignedIn(data.user ?? null);
+} catch (error) {
+  showMessage(error.message || 'Could not check your AdShare session. Refresh the page and try again.', true);
+}
+
+const year = document.querySelector('#year');
+if (year) year.textContent = new Date().getFullYear();
